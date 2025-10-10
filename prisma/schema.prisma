@@ -12,16 +12,130 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-model Annonce {
-  id          Int      @id @default(autoincrement())
-  titre       String
-  description String
-  prix        Float
-  statut      Statut   @default(PUBLIE)
-  createdAt   DateTime @default(now())
+
+
+// =======================
+// Utilisateur
+// =======================
+model User {
+  id             String     @id @default(cuid())
+  name           String?
+  email          String?    @unique
+  password       String?    // utilisé avec NextAuth Credentials
+  role           Role       @default(USER)
+  emailVerified  DateTime?
+  image          String?
+  annonces       Annonce[]
+  questions      Question[]
+  sessions       Session[]
+  accounts       Account[]
 }
 
-enum Statut {
+enum Role {
+  USER
+  AGENT
+  ADMIN
+}
+
+// =======================
+// Annonce
+// =======================
+model Annonce {
+  id              Int         @id @default(autoincrement())
+  titre           String
+  description     String
+  typeBien        TypeBien
+  statutPubli     StatutPubli @default(BROUILLON)
+  statutBien      StatutBien  @default(DISPONIBLE)
+  prix            Float
+  dateDispo       DateTime
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  // relations
+  agentId         String
+  agent           User         @relation(fields: [agentId], references: [id])
+  photos          Photo[]
+  questions       Question[]
+}
+
+enum TypeBien {
+  VENTE
+  LOCATION
+}
+
+enum StatutPubli {
   BROUILLON
   PUBLIE
+}
+
+enum StatutBien {
+  DISPONIBLE
+  LOUE
+  VENDU
+}
+
+// =======================
+// Photo
+// =======================
+model Photo {
+  id         Int      @id @default(autoincrement())
+  url        String
+  annonceId  Int
+  annonce    Annonce  @relation(fields: [annonceId], references: [id])
+}
+
+// =======================
+// Question / Réponse
+// =======================
+model Question {
+  id          Int      @id @default(autoincrement())
+  contenu     String
+  reponse     String?
+  createdAt   DateTime @default(now())
+
+  userId      String
+  annonceId   Int
+
+  user        User     @relation(fields: [userId], references: [id])
+  annonce     Annonce  @relation(fields: [annonceId], references: [id])
+}
+
+// =======================
+// NextAuth tables
+// =======================
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
