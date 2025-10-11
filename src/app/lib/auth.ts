@@ -43,6 +43,7 @@ export const authOptions: NextAuthOptions = {
             email: user.email,
             name: user.name,
             role: user.role,
+            image: user.image,
           }
         } catch (error) {
           console.error("Erreur lors de l'authentification:", error)
@@ -61,6 +62,8 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.role = user.role
         token.id = user.id
+        // propager l'image si présente
+        if ((user as any).image) token.image = (user as any).image
         
         // Créer une session en base de données manuellement
         if (account?.provider === "credentials") {
@@ -85,6 +88,8 @@ export const authOptions: NextAuthOptions = {
       if (session.user && token) {
         session.user.id = token.id as string
         session.user.role = token.role as string
+        // exposer l'image dans la session
+        if ((token as any).image) session.user.image = (token as any).image as string
       }
       return session
     },

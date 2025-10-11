@@ -10,6 +10,7 @@ declare module "next-auth" {
     user: {
       id: string
       email: string
+      image?: string | null
       name: string
       role: string
     }
