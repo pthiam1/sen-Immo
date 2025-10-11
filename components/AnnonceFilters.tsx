@@ -73,7 +73,7 @@ export default function AnnonceFilters({ initialAnnonces }: { initialAnnonces: A
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map(a => {
-          const photo = a.photos?.[0]?.url || '/images_annonces/home1.jpg'
+          const photo = a.photos?.[0]?.url || '/file.svg'
           return (
             <Link key={a.id} href={`/annonces/${a.id}`} className="block bg-white rounded-lg overflow-hidden shadow hover:shadow-md transition">
               <div className="w-full h-48 relative">
