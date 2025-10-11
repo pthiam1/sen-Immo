@@ -202,7 +202,7 @@ async function main() {
   // Photos pour le loft
   await prisma.photo.createMany({
     data: [
-      { url: '/images/loft-vue-generale.jpg', annonceId: annonce5.id },
+      { url: '/images/loft-vue_generale.jpg', annonceId: annonce5.id },
       { url: '/images/loft-mezzanine.jpg', annonceId: annonce5.id },
     ]
   })
