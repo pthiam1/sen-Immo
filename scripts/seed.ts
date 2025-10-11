@@ -74,12 +74,12 @@ async function main() {
 
   const annonce1 = await prisma.annonce.create({
     data: {
-      titre: 'Magnifique appartement T4 centre-ville Lyon',
-      description: 'Superbe appartement de 95m² entièrement rénové, située au 3ème étage avec ascenseur. Comprend 4 pièces lumineuses : salon/séjour de 35m², 3 chambres, cuisine équipée, 2 salles de bain. Balcon avec vue dégagée. Parking sécurisé inclus. Proche métro et commerces.',
+      titre: 'Appartement T4 lumineux - Dakar Plateau',
+      description: `Superbe appartement de 95m² rénové, situé au coeur du Plateau à Dakar. 4 pièces : salon spacieux, 3 chambres, cuisine équipée, 2 salles de bain. Balcon avec vue sur la ville. Accès facile aux commerces et administrations. Idéal pour famille ou investissement locatif.`,
       typeBien: 'VENTE',
       statutPubli: 'PUBLIE',
       statutBien: 'DISPONIBLE',
-      prix: 380000,
+      prix: 38000000, // en FCFA (ex: 38 000 000 FCFA)
       dateDispo: new Date('2024-01-15'),
       agentId: agent1.id,
     },
@@ -87,12 +87,12 @@ async function main() {
 
   const annonce2 = await prisma.annonce.create({
     data: {
-      titre: 'Villa contemporaine avec piscine - Caluire',
-      description: 'Villa moderne de 180m² sur terrain de 800m². 6 pièces dont 4 chambres, 3 salles de bain, garage double. Piscine chauffée, terrasse, jardin paysagé. Quartier résidentiel calme, proche écoles et transports.',
+      titre: 'Villa moderne avec piscine - Saly',
+      description: 'Belle villa contemporaine de 180m² à Saly, sur un terrain clos de 800m². 6 pièces dont 4 chambres, 3 salles de bain, garage, grande terrasse et piscine. Parfait pour résidence secondaire ou location saisonnière.',
       typeBien: 'VENTE',
       statutPubli: 'PUBLIE',
       statutBien: 'DISPONIBLE',
-      prix: 750000,
+      prix: 75000000, // 75 000 000 FCFA
       dateDispo: new Date('2024-02-01'),
       agentId: agent1.id,
     },
@@ -100,12 +100,12 @@ async function main() {
 
   const annonce3 = await prisma.annonce.create({
     data: {
-      titre: 'Studio étudiant meublé - Université Lyon 3',
-      description: 'Studio de 22m² entièrement meublé et équipé. Kitchenette, salle de bain avec douche, espace de travail. Résidence sécurisée avec gardien. À 5 minutes à pied de l\'université Lyon 3. Idéal étudiant.',
+      titre: 'Studio meublé proche Université Cheikh Anta Diop',
+      description: 'Studio meublé de 22m² proche de l\'Université Cheikh Anta Diop (UCAD). Kitchenette, salle d\'eau, lit, bureau. Résidence sécurisée. Idéal pour étudiant ou jeune actif.',
       typeBien: 'LOCATION',
       statutPubli: 'PUBLIE',
       statutBien: 'DISPONIBLE',
-      prix: 580,
+      prix: 58000, // 58 000 FCFA / mois
       dateDispo: new Date('2024-01-01'),
       agentId: agent2.id,
     },
@@ -113,12 +113,12 @@ async function main() {
 
   const annonce4 = await prisma.annonce.create({
     data: {
-      titre: 'Maison familiale avec jardin - Villeurbanne',
-      description: 'Belle maison de 120m² avec jardin de 400m². 5 pièces : salon, cuisine ouverte, 3 chambres, bureau, 2 salles de bain. Cave, garage. Quartier familial, proche parcs et écoles. Tramway à 10 minutes.',
+      titre: 'Maison familiale avec jardin - Rufisque',
+      description: 'Maison familiale de 120m² avec jardin clos de 400m² à Rufisque. 5 pièces : salon, cuisine ouverte, 3 chambres, bureau, 2 salles de bain. Garage et cour. Quartier calme, idéal pour une famille.',
       typeBien: 'LOCATION',
       statutPubli: 'PUBLIE',
       statutBien: 'DISPONIBLE',
-      prix: 1850,
+      prix: 185000, // 185 000 FCFA / mois
       dateDispo: new Date('2024-03-01'),
       agentId: agent2.id,
     },
@@ -126,12 +126,12 @@ async function main() {
 
   const annonce5 = await prisma.annonce.create({
     data: {
-      titre: 'Loft industriel rénové - Confluence',
-      description: 'Loft atypique de 85m² dans ancienne usine rénovée. Volumes exceptionnels, poutres apparentes, grande verrière. Cuisine américaine, mezzanine, salle de bain design. Quartier branché de la Confluence.',
+      titre: 'Loft rénové au centre-ville - Thiès',
+      description: 'Loft atypique de 85m² situé au centre de Thiès. Bel espace ouvert, mezzanine, grande luminosité. Idéal pour artistes ou couple cherchant un logement original.',
       typeBien: 'VENTE',
       statutPubli: 'BROUILLON', // Pas encore publié
       statutBien: 'DISPONIBLE',
-      prix: 420000,
+      prix: 42000000, // 42 000 000 FCFA
       dateDispo: new Date('2024-04-01'),
       agentId: agent1.id,
     },
@@ -139,12 +139,12 @@ async function main() {
 
   const annonce6 = await prisma.annonce.create({
     data: {
-      titre: 'Appartement T2 avec terrasse - Part-Dieu',
-      description: 'Appartement moderne de 55m² avec terrasse de 15m². Salon lumineux, chambre, cuisine équipée, salle de bain. Résidence récente avec services. Proche gare Part-Dieu et centre commercial.',
+      titre: 'Appartement T2 avec terrasse - Dakar Yoff',
+      description: 'Bel appartement T2 de 55m² avec terrasse à Yoff, Dakar. Pièce de vie lumineuse, chambre, cuisine équipée. Résidence sécurisée proche plages et axes principaux.',
       typeBien: 'VENTE',
       statutPubli: 'PUBLIE',
       statutBien: 'VENDU', // Déjà vendu
-      prix: 285000,
+      prix: 28500000, // 28 500 000 FCFA
       dateDispo: new Date('2023-12-01'),
       agentId: agent2.id,
     },
@@ -267,10 +267,10 @@ async function main() {
   
   console.log('\n Comptes de test disponibles:')
   console.log('Admin: admin@immobilier.com / admin123')
-  console.log('Agent 1: marie.dupont@immobilier.com / agent123')
-  console.log('Agent 2: pierre.martin@immobilier.com / agent456')
-  console.log('Client 1: jean@email.com / user123')
-  console.log('Client 2: sophie@email.com / user456')
+  console.log('Agent 1: papa.thiam@immobilier.com / tp240053')
+  console.log('Agent 2: lamine.kebe@immobilier.com / km233436')
+  console.log('Client 1: fatou.diallo@immobilier.com / user123')
+  console.log('Client 2: mamadou.ndiaye@immobilier.com / user456')
 
   console.log('\n Types de biens créés:')
   console.log('- Appartements (T2, T4)')
