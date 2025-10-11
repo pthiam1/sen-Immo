@@ -1,4 +1,22 @@
 import { NextAuthOptions } from "next-auth"
+
+// Déclaration des types NextAuth 
+declare module "next-auth" {
+  interface User {
+    id: string
+    role: string
+  }
+
+  interface Session {
+    user: {
+      id: string
+      email: string
+      image?: string | null
+      name: string
+      role: string
+    }
+  }
+}
 import CredentialsProvider from "next-auth/providers/credentials"
 import { PrismaAdapter } from "@next-auth/prisma-adapter"
 import { prisma } from "./prisma"
