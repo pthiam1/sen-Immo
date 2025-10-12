@@ -31,6 +31,8 @@ export default async function AnnonceDetail({ params }: Props) {
   // récupérer la session côté serveur pour autoriser l'affichage des questions
   const session = await getServerSession(authOptions)
   const canViewQuestions = !!session // user, agent et admin (utilisateurs connectés)
+  const role = (session as any)?.user?.role as string | undefined
+  const userId = (session as any)?.user?.id as string | undefined
 
   if (!annonce) {
     return (
@@ -43,6 +45,19 @@ export default async function AnnonceDetail({ params }: Props) {
         </main>
       </>
     )
+  }
+
+  // déterminer quelles questions afficher :
+  // - ADMIN/AGENT : toutes
+  // - USER : uniquement ses propres questions
+  let displayedQuestions: any[] = []
+  if (canViewQuestions) {
+    if (role === 'ADMIN' || role === 'AGENT') {
+      displayedQuestions = annonce.questions || []
+    } else {
+      // user normal -> ne voit que ses propres questions
+      displayedQuestions = (annonce.questions || []).filter((q: any) => q.userId === userId)
+    }
   }
 
   const images: string[] = annonce.photos.map((p: { url: string }) => p.url)
@@ -84,8 +99,8 @@ export default async function AnnonceDetail({ params }: Props) {
             <div className="text-sm text-gray-600">Connectez-vous pour voir et poser des questions.</div>
           ) : (
             <div className="space-y-4">
-              {annonce.questions && annonce.questions.length > 0 ? (
-                annonce.questions.map((q: any) => (
+              {displayedQuestions && displayedQuestions.length > 0 ? (
+                displayedQuestions.map((q: any) => (
                   <div key={q.id} className="bg-white p-4 rounded shadow">
                     <div className="flex items-center justify-between">
                       <div className="text-sm font-medium">{q.user?.name || 'Utilisateur'}</div>
