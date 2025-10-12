@@ -1,5 +1,7 @@
 import { Navbar } from "../../../../components/Navbar"
 import { prisma } from "../../lib/prisma"
+import { getServerSession } from 'next-auth'
+import { authOptions } from '../../lib/auth'
 import Image from "next/image"
 import { DiapoImages } from "../../../../components/DiapoImages"
 import Link from "next/link"
@@ -7,11 +9,28 @@ import Link from "next/link"
 type Props = { params: { id: string } }
 
 export default async function AnnonceDetail({ params }: Props) {
-  const id = Number(params.id)
+  // Next.js may pass `params` as a thenable in some cases; ensure we await it safely
+  const resolvedParams = await Promise.resolve(params as any)
+  const id = Number(resolvedParams.id)
   const annonce = await prisma.annonce.findUnique({
     where: { id },
-    include: { photos: true, agent: { select: { name: true, email: true } } }
+    include: {
+      photos: true,
+      agent: { select: { name: true, email: true } },
+      questions: {
+        include: {
+          user: {
+            select: { name: true }
+          }
+        },
+        orderBy: { createdAt: 'desc' }
+      }
+    }
   })
+
+  // récupérer la session côté serveur pour autoriser l'affichage des questions
+  const session = await getServerSession(authOptions)
+  const canViewQuestions = !!session // user, agent et admin (utilisateurs connectés)
 
   if (!annonce) {
     return (
@@ -56,6 +75,36 @@ export default async function AnnonceDetail({ params }: Props) {
             <div className="text-sm text-gray-500">Agent</div>
             <div className="font-medium">{annonce.agent?.name}</div>
           </aside>
+        </div>
+
+        {/* Questions - visibles uniquement si connecté */}
+        <div className="mt-10">
+          <h3 className="text-xl font-semibold mb-4">Questions & Réponses</h3>
+          {!canViewQuestions ? (
+            <div className="text-sm text-gray-600">Connectez-vous pour voir et poser des questions.</div>
+          ) : (
+            <div className="space-y-4">
+              {annonce.questions && annonce.questions.length > 0 ? (
+                annonce.questions.map((q: any) => (
+                  <div key={q.id} className="bg-white p-4 rounded shadow">
+                    <div className="flex items-center justify-between">
+                      <div className="text-sm font-medium">{q.user?.name || 'Utilisateur'}</div>
+                      <div className="text-xs text-gray-400">{new Date(q.createdAt).toLocaleString()}</div>
+                    </div>
+                    <div className="mt-2 text-gray-700">{q.contenu}</div>
+                    {q.reponse && (
+                      <div className="mt-3 p-3 bg-gray-50 rounded border-l-4 border-indigo-200">
+                        <div className="text-sm text-gray-600 font-medium">Réponse</div>
+                        <div className="mt-1 text-gray-700">{q.reponse}</div>
+                      </div>
+                    )}
+                  </div>
+                ))
+              ) : (
+                <div className="text-gray-600">Aucune question pour le moment.</div>
+              )}
+            </div>
+          )}
         </div>
       </main>
     </>
