@@ -5,11 +5,12 @@ import { authOptions } from '../../lib/auth'
 import Image from "next/image"
 import { DiapoImages } from "../../../../components/DiapoImages"
 import Link from "next/link"
+import AnnonceQuestions from "../../../../components/AnnonceQuestions"
 
 type Props = { params: { id: string } }
 
 export default async function AnnonceDetail({ params }: Props) {
-  // Next.js may pass `params` as a thenable in some cases; ensure we await it safely
+  // Next.js doit passer `params` comme un thenable dans certains cas ; assurez-vous de l'attendre en toute sécurité
   const resolvedParams = await Promise.resolve(params as any)
   const id = Number(resolvedParams.id)
   const annonce = await prisma.annonce.findUnique({
@@ -48,7 +49,8 @@ export default async function AnnonceDetail({ params }: Props) {
   }
 
   // déterminer quelles questions afficher :
-  // - ADMIN/AGENT : toutes
+  // - ADMIN : toutes
+    // - AGENT : peut voir toutes les questions sur ses annonces (ici, on suppose que l'agent est celui qui a créé l'annonce)
   // - USER : uniquement ses propres questions
   let displayedQuestions: any[] = []
   if (canViewQuestions) {
@@ -61,6 +63,10 @@ export default async function AnnonceDetail({ params }: Props) {
   }
 
   const images: string[] = annonce.photos.map((p: { url: string }) => p.url)
+  const serializedQuestions = (displayedQuestions || []).map((q: any) => ({
+    ...q,
+    createdAt: q.createdAt ? new Date(q.createdAt).toISOString() : ''
+  }))
 
   return (
     <>
@@ -98,27 +104,13 @@ export default async function AnnonceDetail({ params }: Props) {
           {!canViewQuestions ? (
             <div className="text-sm text-gray-600">Connectez-vous pour voir et poser des questions.</div>
           ) : (
-            <div className="space-y-4">
-              {displayedQuestions && displayedQuestions.length > 0 ? (
-                displayedQuestions.map((q: any) => (
-                  <div key={q.id} className="bg-white p-4 rounded shadow">
-                    <div className="flex items-center justify-between">
-                      <div className="text-sm font-medium">{q.user?.name || 'Utilisateur'}</div>
-                      <div className="text-xs text-gray-400">{new Date(q.createdAt).toLocaleString()}</div>
-                    </div>
-                    <div className="mt-2 text-gray-700">{q.contenu}</div>
-                    {q.reponse && (
-                      <div className="mt-3 p-3 bg-gray-50 rounded border-l-4 border-indigo-200">
-                        <div className="text-sm text-gray-600 font-medium">Réponse</div>
-                        <div className="mt-1 text-gray-700">{q.reponse}</div>
-                      </div>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <div className="text-gray-600">Aucune question pour le moment.</div>
-              )}
-            </div>
+            <AnnonceQuestions
+              questions={serializedQuestions}
+              annonceId={id}
+              agentId={annonce.agentId}
+              userId={userId}
+              role={role}
+            />
           )}
         </div>
       </main>
