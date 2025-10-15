@@ -4,9 +4,24 @@ import { useEffect, useState } from "react";
 import { Navbar } from "../../../../components/Navbar";
 import Link from "next/link";
 
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+};
+
+type Annonce = {
+  id: string;
+  titre: string;
+  prix: number;
+  photos: { url: string }[];
+  agent?: { name: string };
+};
+
 export default function AdminDashboard() {
-  const [usersRecents, setUsersRecents] = useState([]);
-  const [annoncesRecentes, setAnnoncesRecentes] = useState([]);
+  const [usersRecents, setUsersRecents] = useState<User[]>([]);
+  const [annoncesRecentes, setAnnoncesRecentes] = useState<Annonce[]>([]);
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalAnnonces: 0,
