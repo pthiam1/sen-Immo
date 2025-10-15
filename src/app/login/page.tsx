@@ -32,7 +32,7 @@ export default function LoginPage() {
         if (session?.user.role === 'ADMIN') {
           router.push('/admin/dashboard/')
         } else if (session?.user.role === 'AGENT') {
-          router.push('/agent')
+          router.push('/agent/dashboard/')
         } else {
           router.push('/')
         }

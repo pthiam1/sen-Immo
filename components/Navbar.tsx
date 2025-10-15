@@ -60,7 +60,7 @@ export function Navbar() {
                 
                 {canManageAnnonces && (
                   <Link
-                    href="/mes-annonces"
+                    href="/agent/dashboard"
                     className="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
                   >
                     Mes Annonces
@@ -69,7 +69,7 @@ export function Navbar() {
                 
                 {isAgent && (
                   <Link
-                    href="/agent"
+                    href="/agent/dashboard"
                     className="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium"
                   >
                     Espace Agent
