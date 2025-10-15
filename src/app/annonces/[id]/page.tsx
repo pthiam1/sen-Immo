@@ -54,8 +54,17 @@ export default async function AnnonceDetail({ params }: Props) {
   // - USER : uniquement ses propres questions
   let displayedQuestions: any[] = []
   if (canViewQuestions) {
-    if (role === 'ADMIN' || role === 'AGENT') {
+    if (role === 'ADMIN') {
+      // admin voit toutes les questions
       displayedQuestions = annonce.questions || []
+    } else if (role === 'AGENT') {
+      // un agent ne peut voir que les discussions de SES annonces
+      if (String(annonce.agentId) === String(userId)) {
+        displayedQuestions = annonce.questions || []
+      } else {
+        // agent non propriétaire ne voit rien
+        displayedQuestions = []
+      }
     } else {
       // user normal -> ne voit que ses propres questions
       displayedQuestions = (annonce.questions || []).filter((q: any) => q.userId === userId)

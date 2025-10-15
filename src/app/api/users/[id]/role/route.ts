@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "../../../../../../src/app/lib/prisma";
 
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
-  const { id } = params;
+export async function PATCH(req: Request, context: any) {
+  const params = await Promise.resolve(context.params)
+  const { id } = params
   const { role } = await req.json();
 
   if (!["USER", "AGENT", "ADMIN"].includes(role)) {
