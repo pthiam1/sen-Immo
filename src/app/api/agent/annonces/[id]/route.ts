@@ -1,100 +1,96 @@
+// /app/api/agent/annonces/[id]/route.ts
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 
-// GET → récupérer une seule annonce
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   try {
     const session = await getServerSession(authOptions);
     const user = session?.user;
-    const annonceId = parseInt(params.id);
-
-    if (!user) {
-      return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
-    }
+    const annonceId = Number(params.id);
+    if (!user) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+    if (isNaN(annonceId)) return NextResponse.json({ error: "ID invalide" }, { status: 400 });
 
     const annonce = await prisma.annonce.findUnique({
       where: { id: annonceId },
-      include: { photos: true },
+      include: { photos: true, agent: { select: { id: true, name: true, email: true } } },
     });
 
     if (!annonce || annonce.agentId !== user.id) {
       return NextResponse.json({ error: "Annonce introuvable" }, { status: 404 });
     }
 
-    return NextResponse.json(annonce);
+    return NextResponse.json({ success: true, data: annonce });
   } catch (error) {
     console.error("Erreur GET annonce:", error);
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
   }
 }
 
-// PUT → modifier une annonce
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   try {
     const session = await getServerSession(authOptions);
     const user = session?.user;
-    const annonceId = parseInt(params.id);
+    const annonceId = Number(params.id);
 
-    if (!user) {
-      return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
-    }
+    if (!user) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
+    if (isNaN(annonceId)) return NextResponse.json({ error: "ID invalide" }, { status: 400 });
 
     const data = await req.json();
     const { titre, description, prix, typeBien, dateDispo, statutBien, statutPubli, photos } = data;
 
-    // Vérifie que l'annonce appartient à l'agent
     const annonce = await prisma.annonce.findUnique({ where: { id: annonceId } });
-    if (!annonce || annonce.agentId !== user.id) {
+    if (!annonce || annonce.agentId !== user.id)
       return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
-    }
 
     const updated = await prisma.annonce.update({
       where: { id: annonceId },
       data: {
         titre,
         description,
-        prix: parseFloat(prix),
+        prix: prix !== undefined ? parseFloat(prix) : undefined,
         typeBien,
-        dateDispo: new Date(dateDispo),
+        dateDispo: dateDispo ? new Date(dateDispo) : undefined,
         statutBien,
         statutPubli,
         photos: photos?.length
-          ? { create: photos.map((url: string) => ({ url })) }
+          ? { deleteMany: {}, create: photos.map((url: string) => ({ url })) }
           : undefined,
       },
+      include: { photos: true },
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json({ success: true, data: updated });
   } catch (error) {
     console.error("Erreur PUT annonce:", error);
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
   }
 }
 
-// DELETE → supprimer une annonce
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+
+
+export async function DELETE(
+  req: Request,
+  { params }: { params: { id: string } }
+) {
   try {
-    const session = await getServerSession(authOptions);
-    const user = session?.user;
-    const annonceId = parseInt(params.id);
+    const session = await getServerSession(authOptions)
+    const user = session?.user
+    const annonceId = Number(params.id)
 
-    if (!user) {
-      return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
-    }
+    if (!user) return NextResponse.json({ error: "Non authentifié" }, { status: 401 })
+    if (isNaN(annonceId)) return NextResponse.json({ error: "ID invalide" }, { status: 400 })
 
-    const annonce = await prisma.annonce.findUnique({ where: { id: annonceId } });
+    const annonce = await prisma.annonce.findUnique({ where: { id: annonceId } })
+    if (!annonce || annonce.agentId !== user.id)
+      return NextResponse.json({ error: "Non autorisé" }, { status: 403 })
 
-    if (!annonce || annonce.agentId !== user.id) {
-      return NextResponse.json({ error: "Non autorisé" }, { status: 403 });
-    }
+    await prisma.annonce.delete({ where: { id: annonceId } })
 
-    await prisma.annonce.delete({ where: { id: annonceId } });
-
-    return NextResponse.json({ message: "Annonce supprimée avec succès" });
+    return NextResponse.json({ success: true, message: "Annonce supprimée avec succès" })
   } catch (error) {
-    console.error("Erreur DELETE annonce:", error);
-    return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });
+    console.error("Erreur DELETE annonce:", error)
+    return NextResponse.json({ error: "Erreur serveur" }, { status: 500 })
   }
 }
