@@ -2,8 +2,18 @@
 import { prisma } from "../../../lib/prisma";
 import { Navbar } from "../../../../../components/Navbar";
 import Link from "next/link";
+import { authOptions } from "@/app/lib/auth";
+import { redirect } from "next/navigation"; 
+import { getServerSession } from "next-auth";
+
 
 export default async function AnnoncePage({ params }: { params: { id: string } }) {
+   const session = await getServerSession(authOptions);
+      const agentId = session?.user?.id;
+       if (!agentId || (session.user.role !== 'AGENT' && session.user.role !== 'ADMIN')) {
+        redirect('/unauthorized');
+      }
+      
   const annonce = await prisma.annonce.findUnique({
     where: { id: Number(params.id) },
     include: { photos: true, agent: true },

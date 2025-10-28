@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Navbar } from "../../../../components/Navbar";
 import Link from "next/link";
-import { useRequireRole } from "../../../../hooks/useAuth"; // Chemin à ajuster
+import { useRequireAuth, useRequireRole } from "../../../../hooks/useAuth"; // ✅
 
 type User = {
   id: string;
@@ -25,7 +25,23 @@ type Annonce = {
 };
 
 export default function AdminDashboard() {
-    useRequireRole('ADMIN');
+  const { isAuthenticated, isLoading: loadingAuth } = useRequireAuth();
+  const { hasRole, isLoading: loadingRole } = useRequireRole("ADMIN");
+
+  const loading = loadingAuth || loadingRole;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Chargement...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || !hasRole) {
+    return null;
+  }
+
   const [usersRecents, setUsersRecents] = useState<User[]>([]);
   const [annoncesRecentes, setAnnoncesRecentes] = useState<Annonce[]>([]);
   const [stats, setStats] = useState({
@@ -35,14 +51,15 @@ export default function AdminDashboard() {
     annoncesPubliees: 0,
     annoncesBrouillon: 0,
   });
-  const [loading, setLoading] = useState(true);
 
-  // Charger les données du dashboard
+  const [loadingData, setLoadingData] = useState(true);
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         const res = await fetch("/api/dashboard");
         const data = await res.json();
+
         setStats({
           totalUsers: data.totalUsers,
           totalAnnonces: data.totalAnnonces,
@@ -55,14 +72,13 @@ export default function AdminDashboard() {
       } catch (error) {
         console.error("Erreur chargement dashboard:", error);
       } finally {
-        setLoading(false);
+        setLoadingData(false); // ✅ Correction ici
       }
     };
 
     fetchData();
   }, []);
 
-  // Changer le rôle d'un utilisateur
   const handleRoleChange = async (userId: string, newRole: string) => {
     try {
       await fetch(`/api/users/${userId}/role`, {
@@ -71,9 +87,8 @@ export default function AdminDashboard() {
         body: JSON.stringify({ role: newRole }),
       });
 
-      // Met à jour localement l'état
       setUsersRecents((prev) =>
-        prev.map((u: any) =>
+        prev.map((u) =>
           u.id === userId ? { ...u, role: newRole } : u
         )
       );
@@ -83,7 +98,7 @@ export default function AdminDashboard() {
     }
   };
 
-  if (loading) {
+  if (loadingData) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <div className="text-center">

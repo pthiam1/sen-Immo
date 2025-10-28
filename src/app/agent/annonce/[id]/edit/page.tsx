@@ -5,15 +5,20 @@ import { prisma } from "@/app/lib/prisma";
 import { Navbar } from "../../../../../../components/Navbar";
 import AnnonceForm from "../../../../../../components/AnnonceForm";
 import Link from "next/link";
+import { redirect } from "next/navigation"; 
+
 
 type Props = { params: { id: string } };
 
 export default async function EditPage({ params }: Props) {
-  const session = await getServerSession(authOptions);
-  const user = session?.user;
+     const session = await getServerSession(authOptions);
+        const agentId = session?.user?.id;
+         if (!agentId || (session.user.role !== 'AGENT' && session.user.role !== 'ADMIN')) {
+          redirect('/unauthorized');
+        }
   const id = Number(params.id);
   
-  if (!user) {
+  if (!agentId) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
@@ -62,7 +67,7 @@ export default async function EditPage({ params }: Props) {
     include: { photos: true },
   });
 
-  if (!annonce || annonce.agentId !== user.id) {
+  if (!annonce || annonce.agentId !== agentId) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">

@@ -6,6 +6,18 @@ export default withAuth(
     const token = req.nextauth.token
     const { pathname } = req.nextUrl
 
+    if (
+      pathname.startsWith('/admin') ||
+      pathname.startsWith('/agent') ||
+      pathname.startsWith('/profile') || 
+      pathname.startsWith('/dashboard') ||
+      pathname.startsWith('/mes-annonces')
+    ) {
+      if (!token) {
+        return NextResponse.redirect(new URL('/login', req.url))
+      }
+    }
+
     // Routes protégées par rôle
     if (pathname.startsWith('/admin')) {
       if (token?.role !== 'ADMIN') {

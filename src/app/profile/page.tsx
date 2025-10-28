@@ -58,7 +58,7 @@ export default function ProfilePage() {
           </div>
 
           <div className="flex items-center space-x-4">
-            <Link href="/annonces/creer" className="bg-indigo-600 text-white px-4 py-2 rounded">Créer annonce</Link>
+            <Link href="/agent/annonce/nouvelle" className="bg-indigo-600 text-white px-4 py-2 rounded">Créer annonce</Link>
             <button onClick={() => signOut({ callbackUrl: '/' })} className="border px-3 py-2 rounded">Déconnexion</button>
           </div>
         </div>

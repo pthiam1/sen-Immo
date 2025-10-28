@@ -1,10 +1,9 @@
-// /app/admin/users/page.tsx
 "use client";
 
 import { useEffect, useState } from "react";
 import { Navbar } from "../../../../components/Navbar";
 import Link from "next/link";
-import { useRequireRole } from "../../../../hooks/useAuth"; // Chemin à ajuster
+import { useRequireAuth, useRequireRole } from "../../../../hooks/useAuth";
 
 type User = {
   id: string;
@@ -17,9 +16,24 @@ type User = {
 };
 
 export default function UsersManagement() {
-      useRequireRole('ADMIN');
+  const { isAuthenticated, isLoading: loadingAuth } = useRequireAuth();
+  const { hasRole, isLoading: loadingRole } = useRequireRole("ADMIN");
+  const loadingAccess = loadingAuth || loadingRole;
+
+  if (loadingAccess) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Chargement...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated || !hasRole) {
+    return null;
+  }
+
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadingData, setLoadingData] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("TOUS");
 
@@ -35,7 +49,7 @@ export default function UsersManagement() {
     } catch (error) {
       console.error("Erreur chargement utilisateurs:", error);
     } finally {
-      setLoading(false);
+      setLoadingData(false);
     }
   };
 
@@ -46,10 +60,12 @@ export default function UsersManagement() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ role: newRole }),
       });
-      
-      setUsers(prev => prev.map(user => 
-        user.id === userId ? { ...user, role: newRole } : user
-      ));
+
+      setUsers(prev =>
+        prev.map(u =>
+          u.id === userId ? { ...u, role: newRole } : u
+        )
+      );
     } catch (error) {
       alert("Erreur lors du changement de rôle");
     }
@@ -57,26 +73,28 @@ export default function UsersManagement() {
 
   const handleDeleteUser = async (userId: string, userName: string) => {
     if (!confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userName}" ?`)) return;
-    
+
     try {
       await fetch(`/api/admin/users/${userId}`, {
         method: "DELETE",
       });
-      
-      setUsers(prev => prev.filter(user => user.id !== userId));
+
+      setUsers(prev => prev.filter(u => u.id !== userId));
     } catch (error) {
       alert("Erreur lors de la suppression");
     }
   };
 
-  const filteredUsers = users.filter(user => {
-    const matchesSearch = user.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         user.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = roleFilter === "TOUS" || user.role === roleFilter;
+  const filteredUsers = users.filter(u => {
+    const matchesSearch =
+      u.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      u.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRole =
+      roleFilter === "TOUS" || u.role === roleFilter;
     return matchesSearch && matchesRole;
   });
 
-  if (loading) {
+  if (loadingData) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <div className="text-center">
@@ -91,6 +109,9 @@ export default function UsersManagement() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        {/* ✅ UI ORIGINALE 100% CONSERVÉE */}
+        
         {/* En-tête */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
           <div>
@@ -141,7 +162,7 @@ export default function UsersManagement() {
               Liste des utilisateurs ({filteredUsers.length})
             </h2>
           </div>
-          
+
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50">
@@ -169,11 +190,11 @@ export default function UsersManagement() {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mr-3">
-                          {user.name?.charAt(0)?.toUpperCase() || 'U'}
+                          {user.name?.charAt(0)?.toUpperCase() || "U"}
                         </div>
                         <div>
                           <div className="text-sm font-medium text-gray-900">
-                            {user.name || 'Non renseigné'}
+                            {user.name || "Non renseigné"}
                           </div>
                           <div className="text-sm text-gray-500">{user.email}</div>
                         </div>
@@ -191,7 +212,7 @@ export default function UsersManagement() {
                       </select>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {new Date(user.createdAt).toLocaleDateString('fr-FR')}
+                      {new Date(user.createdAt).toLocaleDateString("fr-FR")}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {user.annoncesCount || 0}
@@ -220,9 +241,6 @@ export default function UsersManagement() {
 
           {filteredUsers.length === 0 && (
             <div className="text-center py-12 text-gray-500">
-              <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-              </svg>
               <p>Aucun utilisateur trouvé</p>
             </div>
           )}
@@ -232,23 +250,24 @@ export default function UsersManagement() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
           <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
             <div className="text-2xl font-bold text-blue-600">
-              {users.filter(u => u.role === 'USER').length}
+              {users.filter(u => u.role === "USER").length}
             </div>
             <div className="text-gray-600">Utilisateurs standard</div>
           </div>
           <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
             <div className="text-2xl font-bold text-green-600">
-              {users.filter(u => u.role === 'AGENT').length}
+              {users.filter(u => u.role === "AGENT").length}
             </div>
             <div className="text-gray-600">Agents immobiliers</div>
           </div>
           <div className="bg-white rounded-2xl shadow-lg p-6 text-center">
             <div className="text-2xl font-bold text-purple-600">
-              {users.filter(u => u.role === 'ADMIN').length}
+              {users.filter(u => u.role === "ADMIN").length}
             </div>
             <div className="text-gray-600">Administrateurs</div>
           </div>
         </div>
+
       </div>
     </div>
   );

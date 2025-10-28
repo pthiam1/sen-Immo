@@ -4,10 +4,16 @@ import AnnonceForm from "../../../../../components/AnnonceForm";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/auth";
 import Link from "next/link";
+import { redirect } from "next/navigation"; 
+
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
-  if (!session?.user) {
+    const agentId = session?.user?.id;
+     if (!agentId || (session.user.role !== 'AGENT' && session.user.role !== 'ADMIN')) {
+      redirect('/unauthorized');
+    }
+  if (!agentId) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
