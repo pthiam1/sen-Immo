@@ -1,60 +1,54 @@
-import { NextAuthOptions } from "next-auth"
+import { NextAuthOptions } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import { prisma } from "./prisma";
+import bcrypt from "bcryptjs";
 
-// Déclaration des types NextAuth 
+// --- Déclaration des types NextAuth ---
 declare module "next-auth" {
   interface User {
-    id: string
-    role: string
+    id: string;
+    role: string;
   }
 
   interface Session {
     user: {
-      id: string
-      email: string
-      image?: string | null
-      name: string
-      role: string
-    }
+      id: string;
+      email: string;
+      image?: string | null;
+      name: string;
+      role: string;
+    };
   }
 }
-import CredentialsProvider from "next-auth/providers/credentials"
-import { PrismaAdapter } from "@next-auth/prisma-adapter"
-import { prisma } from "./prisma"
-import bcrypt from "bcryptjs"
 
+// --- Configuration principale NextAuth ---
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
+
   providers: [
     CredentialsProvider({
       name: "credentials",
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Mot de passe", type: "password" }
+        password: { label: "Mot de passe", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          return null
-        }
+        if (!credentials?.email || !credentials?.password) return null;
 
         try {
           const user = await prisma.user.findUnique({
-            where: {
-              email: credentials.email
-            }
-          })
+            where: { email: credentials.email },
+          });
 
-          if (!user || !user.password) {
-            return null
-          }
+          if (!user || !user.password) return null;
 
           const isPasswordValid = await bcrypt.compare(
             credentials.password,
             user.password
-          )
+          );
 
-          if (!isPasswordValid) {
-            return null
-          }
+          if (!isPasswordValid) return null;
 
           return {
             id: user.id,
@@ -62,58 +56,64 @@ export const authOptions: NextAuthOptions = {
             name: user.name,
             role: user.role,
             image: user.image,
-          }
+          };
         } catch (error) {
-          console.error("Erreur lors de l'authentification:", error)
-          return null
+          console.error("Erreur lors de l'authentification:", error);
+          return null;
         }
-      }
-    })
+      },
+    }),
   ],
+
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 jours
   },
+
   callbacks: {
-    async jwt({ token, user, account }) {
-      // Lors de la première connexion (sign in)
+    
+    async jwt({ token, user }) {
+      // Au moment de la connexion : stocker les infos utilisateur dans le token
       if (user) {
-        token.role = user.role
-        token.id = user.id
-        // propager l'image si présente
-        if ((user as any).image) token.image = (user as any).image
-        
-        // Créer une session en base de données manuellement
-        if (account?.provider === "credentials") {
-          try {
-            const sessionToken = `session_${Date.now()}_${Math.random().toString(36)}`
-            await prisma.session.create({
-              data: {
-                sessionToken,
-                userId: user.id,
-                expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 jours
-              }
-            })
-            token.sessionToken = sessionToken
-          } catch (error) {
-            console.error("Erreur création session:", error)
-          }
-        }
+        token.id = user.id;
+        token.role = user.role;
+        token.name = user.name;
+        token.email = user.email;
+        token.image = (user as any).image || null;
+        return token;
       }
-      return token
+
+      // ⚡ À chaque appel de useSession() ou getServerSession(), on recharge les infos depuis la BDD
+      const dbUser = await prisma.user.findUnique({
+        where: { email: token.email as string },
+        select: { id: true, name: true, email: true, image: true, role: true },
+      });
+
+      if (dbUser) {
+        token.name = dbUser.name;
+        token.image = dbUser.image;
+        token.role = dbUser.role;
+      }
+
+      return token;
     },
+
+   
     async session({ session, token }) {
-      if (session.user && token) {
-        session.user.id = token.id as string
-        session.user.role = token.role as string
-        // exposer l'image dans la session
-        if ((token as any).image) session.user.image = (token as any).image as string
+      if (token && session.user) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as string;
+        session.user.name = token.name as string;
+        session.user.email = token.email as string;
+        session.user.image = token.image as string | null;
       }
-      return session
+      return session;
     },
   },
+
   pages: {
     signIn: "/login",
   },
+
   secret: process.env.NEXTAUTH_SECRET,
-}
+};

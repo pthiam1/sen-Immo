@@ -27,6 +27,27 @@ export default function AnnoncesManagement() {
   const { isAuthenticated, isLoading: loadingAuth } = useRequireAuth();
   const { hasRole, isLoading: loadingRole } = useRequireRole("ADMIN");
   const loadingAccess = loadingAuth || loadingRole;
+    const [annonces, setAnnonces] = useState<Annonce[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [typeFilter, setTypeFilter] = useState("TOUS");
+  const [statutFilter, setStatutFilter] = useState("TOUS");
+
+  useEffect(() => {
+    fetchAnnonces();
+  }, []);
+
+    const fetchAnnonces = async () => {
+    try {
+      const res = await fetch("/api/admin/annonces");
+      const data = await res.json();
+      setAnnonces(data.annonces || []);
+    } catch (error) {
+      console.error("Erreur chargement annonces:", error);
+    } finally {
+      setLoadingData(false);
+    }
+  };
 
   if (loadingAccess) {
     return (
@@ -40,33 +61,12 @@ export default function AnnoncesManagement() {
     return null;
   }
 
-  const [annonces, setAnnonces] = useState<Annonce[]>([]);
-  const [loadingData, setLoadingData] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [typeFilter, setTypeFilter] = useState("TOUS");
-  const [statutFilter, setStatutFilter] = useState("TOUS");
-
-  useEffect(() => {
-    fetchAnnonces();
-  }, []);
-
-  const fetchAnnonces = async () => {
-    try {
-      const res = await fetch("/api/admin/annonces");
-      const data = await res.json();
-      setAnnonces(data.annonces || []);
-    } catch (error) {
-      console.error("Erreur chargement annonces:", error);
-    } finally {
-      setLoadingData(false);
-    }
-  };
 
   const handleDeleteAnnonce = async (annonceId: string, annonceTitre: string) => {
     if (!confirm(`Voulez-vous supprimer "${annonceTitre}" ?`)) return;
 
     try {
-      await fetch(`/api/admin/annonces/${annonceId}`, {
+      await fetch(`/api/agent/annonces/${annonceId}`, {
         method: "DELETE",
       });
 
@@ -75,24 +75,29 @@ export default function AnnoncesManagement() {
       alert("Erreur lors de la suppression");
     }
   };
-
-  const handleStatutChange = async (annonceId: string, newStatut: string) => {
-    try {
-      await fetch(`/api/admin/annonces/${annonceId}/statut`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ statutPubli: newStatut }),
-      });
-
-      setAnnonces(prev =>
-        prev.map(a =>
-          a.id === annonceId ? { ...a, statutPubli: newStatut } : a
-        )
-      );
-    } catch {
-      alert("Erreur lors du changement de statut");
+const handleStatutChange = async (annonceId: string, newStatut: string) => {
+  try {
+    const res = await fetch(`/api/agent/annonces/${annonceId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ statutPubli: newStatut }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || "Erreur lors du changement de statut");
+      return;
     }
-  };
+    setAnnonces(prev =>
+      prev.map(a =>
+        a.id === annonceId ? { ...a, statutPubli: newStatut } : a
+      )
+    );
+
+    alert(`Annonce mise à jour : ${data.message}`);
+  } catch (error) {
+    alert("Erreur réseau lors du changement de statut");
+  }
+};
 
   const filteredAnnonces = annonces.filter(a => {
     const searchMatch =

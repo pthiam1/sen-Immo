@@ -10,49 +10,43 @@ type User = {
   name: string;
   email: string;
   role: string;
+  image?: string;
   createdAt: string;
   annoncesCount?: number;
   lastLogin?: string;
 };
 
 export default function UsersManagement() {
+  // 🔹 Tous les hooks d'abord, sans condition
   const { isAuthenticated, isLoading: loadingAuth } = useRequireAuth();
   const { hasRole, isLoading: loadingRole } = useRequireRole("ADMIN");
-  const loadingAccess = loadingAuth || loadingRole;
-
-  if (loadingAccess) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Chargement...</p>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated || !hasRole) {
-    return null;
-  }
-
   const [users, setUsers] = useState<User[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState("TOUS");
 
+  const loadingAccess = loadingAuth || loadingRole;
+
+  // 🔹 Effet de chargement des données
   useEffect(() => {
+    if (!isAuthenticated || !hasRole) return;
+
+    const fetchUsers = async () => {
+      try {
+        const res = await fetch("/api/admin/users");
+        const data = await res.json();
+        setUsers(data.users || []);
+      } catch (error) {
+        console.error("Erreur chargement utilisateurs:", error);
+      } finally {
+        setLoadingData(false);
+      }
+    };
+
     fetchUsers();
-  }, []);
+  }, [isAuthenticated, hasRole]);
 
-  const fetchUsers = async () => {
-    try {
-      const res = await fetch("/api/admin/users");
-      const data = await res.json();
-      setUsers(data.users || []);
-    } catch (error) {
-      console.error("Erreur chargement utilisateurs:", error);
-    } finally {
-      setLoadingData(false);
-    }
-  };
-
+  // 🔹 Gestion du changement de rôle
   const handleRoleChange = async (userId: string, newRole: string) => {
     try {
       await fetch(`/api/users/${userId}/role`, {
@@ -61,40 +55,36 @@ export default function UsersManagement() {
         body: JSON.stringify({ role: newRole }),
       });
 
-      setUsers(prev =>
-        prev.map(u =>
-          u.id === userId ? { ...u, role: newRole } : u
-        )
+      setUsers((prev) =>
+        prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
       );
     } catch (error) {
       alert("Erreur lors du changement de rôle");
     }
   };
 
+  // 🔹 Suppression d’un utilisateur
   const handleDeleteUser = async (userId: string, userName: string) => {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userName}" ?`)) return;
-
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer "${userName}" ?`)) return;
     try {
-      await fetch(`/api/admin/users/${userId}`, {
-        method: "DELETE",
-      });
-
-      setUsers(prev => prev.filter(u => u.id !== userId));
+      await fetch(`/api/admin/users/${userId}`, { method: "DELETE" });
+      setUsers((prev) => prev.filter((u) => u.id !== userId));
     } catch (error) {
       alert("Erreur lors de la suppression");
     }
   };
 
-  const filteredUsers = users.filter(u => {
+  // 🔹 Filtrage dynamique
+  const filteredUsers = users.filter((u) => {
     const matchesSearch =
       u.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       u.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole =
-      roleFilter === "TOUS" || u.role === roleFilter;
+    const matchesRole = roleFilter === "TOUS" || u.role === roleFilter;
     return matchesSearch && matchesRole;
   });
 
-  if (loadingData) {
+  // 🌀 Gestion des états de chargement et d’accès
+  if (loadingAccess || loadingData) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
         <div className="text-center">
@@ -105,14 +95,19 @@ export default function UsersManagement() {
     );
   }
 
+  if (!isAuthenticated || !hasRole) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-red-600 text-lg">
+        Accès refusé
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        {/* ✅ UI ORIGINALE 100% CONSERVÉE */}
-        
-        {/* En-tête */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Gestion des Utilisateurs</h1>
@@ -173,9 +168,7 @@ export default function UsersManagement() {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Rôle
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Date d'inscription
-                  </th>
+               
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Annonces
                   </th>
@@ -187,19 +180,29 @@ export default function UsersManagement() {
               <tbody className="bg-white divide-y divide-gray-200">
                 {filteredUsers.map((user) => (
                   <tr key={user.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mr-3">
-                          {user.name?.charAt(0)?.toUpperCase() || "U"}
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">
-                            {user.name || "Non renseigné"}
-                          </div>
-                          <div className="text-sm text-gray-500">{user.email}</div>
-                        </div>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="flex items-center">
+                    {user.image ? (
+                      <img
+                        src={user.image}
+                        alt={user.name || "Profil"}
+                        className="w-10 h-10 rounded-full object-cover mr-3 border"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mr-3">
+                        {user.name?.charAt(0)?.toUpperCase() || "U"}
                       </div>
-                    </td>
+                    )}
+
+                    <div>
+                      <div className="text-sm font-medium text-gray-900">
+                        {user.name || "Non renseigné"}
+                      </div>
+                      <div className="text-sm text-gray-500">{user.email}</div>
+                    </div>
+                  </div>
+                </td>
+
                     <td className="px-6 py-4 whitespace-nowrap">
                       <select
                         value={user.role}
@@ -211,26 +214,19 @@ export default function UsersManagement() {
                         <option value="ADMIN">Admin</option>
                       </select>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {new Date(user.createdAt).toLocaleDateString("fr-FR")}
-                    </td>
+                  
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                       {user.annoncesCount || 0}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex gap-2">
                         <Link
-                          href={`/admin/users/${user.id}`}
+                          href={''}
                           className="text-blue-600 hover:text-blue-900 transition-colors"
                         >
                           Détails
                         </Link>
-                        <button
-                          onClick={() => handleDeleteUser(user.id, user.name || user.email)}
-                          className="text-red-600 hover:text-red-900 transition-colors"
-                        >
-                          Supprimer
-                        </button>
+                       
                       </div>
                     </td>
                   </tr>

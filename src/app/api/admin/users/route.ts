@@ -22,6 +22,7 @@ export async function GET() {
         name: true,
         email: true,
         role: true,
+        image: true,
         _count: {
           select: {
             annonces: true
@@ -36,6 +37,7 @@ export async function GET() {
       name: user.name,
       email: user.email,
       role: user.role,
+      image: user.image,
       annoncesCount: user._count.annonces
     }));
 
