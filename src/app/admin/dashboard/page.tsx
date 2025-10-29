@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Navbar } from "../../../../components/Navbar";
 import Link from "next/link";
 import { useRequireAuth, useRequireRole } from "../../../../hooks/useAuth";
+import { toast } from "sonner"; 
 
 type User = {
   id: string;
@@ -61,6 +62,7 @@ export default function AdminDashboard() {
         setUsersRecents(data.usersRecents || []);
       } catch (error) {
         console.error("Erreur chargement dashboard:", error);
+        toast.error("Erreur lors du chargement du tableau de bord");
       } finally {
         setLoadingData(false);
       }
@@ -69,22 +71,48 @@ export default function AdminDashboard() {
     fetchData();
   }, [isAuthenticated, hasRole]);
 
-  const handleRoleChange = async (userId: string, newRole: string) => {
-    try {
-      await fetch(`/api/users/${userId}/role`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role: newRole }),
-      });
+ const handleRoleChange = async (userId: string, newRole: string) => {
+  try {
+    // Toast de chargement
+    // const loadingToast = toast.loading("Mise à jour du rôle en cours...");
 
+    const res = await fetch(`/api/users/${userId}/role`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role: newRole }),
+    });
+
+    // toast.dismiss(loadingToast); // ferme le toast de chargement
+
+    if (res.ok) {
       setUsersRecents((prev) =>
         prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
       );
-    } catch (error) {
-      console.error("Erreur changement rôle:", error);
-      alert("Erreur lors du changement de rôle");
+
+      // Toast de succès bien visible et plus long
+      toast.success("Changement réussi !", {
+        duration: 4000,
+        style: {
+          backgroundColor: "#16a34a", // vert Tailwind: green-600
+          color: "white",
+          fontWeight: "600",
+          fontSize: "0.95rem",
+        },
+      });
+    } else {
+      const data = await res.json();
+      toast.error(data.error || "Erreur lors de la mise à jour du rôle", {
+        duration: 4000,
+      });
     }
-  };
+  } catch (error) {
+    console.error("Erreur changement rôle:", error);
+    toast.error("Une erreur est survenue lors du changement de rôle", {
+      duration: 4000,
+    });
+  }
+};
+
 
   if (loading || loadingData)
     return (
@@ -104,7 +132,7 @@ export default function AdminDashboard() {
     );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-white">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* En-tête */}
@@ -153,6 +181,7 @@ export default function AdminDashboard() {
           ))}
         </div>
 
+        {/* Sections principales */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Dernières annonces */}
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
@@ -176,9 +205,7 @@ export default function AdminDashboard() {
                       />
                     )}
                     <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900 truncate">
-                        {a.titre}
-                      </h3>
+                      <h3 className="font-semibold text-gray-900 truncate">{a.titre}</h3>
                       <div className="flex items-center text-sm text-gray-600 mt-1">
                         {a.agent?.image ? (
                           <img
@@ -210,15 +237,11 @@ export default function AdminDashboard() {
           {/* Derniers utilisateurs */}
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-xl font-semibold text-gray-900">
-                Derniers utilisateurs
-              </h2>
+              <h2 className="text-xl font-semibold text-gray-900">Derniers utilisateurs</h2>
             </div>
             <div className="p-6 space-y-4">
               {usersRecents.length === 0 ? (
-                <p className="text-center text-gray-500">
-                  Aucun utilisateur récent
-                </p>
+                <p className="text-center text-gray-500">Aucun utilisateur récent</p>
               ) : (
                 usersRecents.map((u) => (
                   <div
@@ -242,17 +265,15 @@ export default function AdminDashboard() {
                         <p className="text-sm text-gray-600">{u.email}</p>
                       </div>
                     </div>
-                    <span
-                      className={`px-3 py-1 text-xs font-medium rounded-full ${
-                        u.role === "ADMIN"
-                          ? "bg-purple-100 text-purple-700"
-                          : u.role === "AGENT"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-700"
-                      }`}
+                    <select
+                      value={u.role}
+                      onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                      className="border border-gray-300 rounded-lg px-3 py-1 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     >
-                      {u.role}
-                    </span>
+                      <option value="USER">Utilisateur</option>
+                      <option value="AGENT">Agent</option>
+                      <option value="ADMIN">Admin</option>
+                    </select>
                   </div>
                 ))
               )}

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Navbar } from "../../../../components/Navbar";
 import Link from "next/link";
 import { useRequireAuth, useRequireRole } from "../../../../hooks/useAuth";
+import { toast } from "sonner"; 
+
 
 type User = {
   id: string;
@@ -58,21 +60,25 @@ export default function UsersManagement() {
       setUsers((prev) =>
         prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
       );
+       // ✅ Toast de succès bien visible et plus long
+      toast.success("Changement réussi !", {
+        duration: 4000,
+        style: {
+          backgroundColor: "#16a34a", // vert Tailwind: green-600
+          color: "white",
+          fontWeight: "600",
+          fontSize: "0.95rem",
+        },
+      });
     } catch (error) {
       alert("Erreur lors du changement de rôle");
+       toast.error("Une erreur est survenue lors du changement de rôle", {
+      duration: 4000,
+    });
     }
   };
 
-  // 🔹 Suppression d’un utilisateur
-  const handleDeleteUser = async (userId: string, userName: string) => {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer "${userName}" ?`)) return;
-    try {
-      await fetch(`/api/admin/users/${userId}`, { method: "DELETE" });
-      setUsers((prev) => prev.filter((u) => u.id !== userId));
-    } catch (error) {
-      alert("Erreur lors de la suppression");
-    }
-  };
+
 
   // 🔹 Filtrage dynamique
   const filteredUsers = users.filter((u) => {
