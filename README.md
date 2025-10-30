@@ -73,8 +73,6 @@ Notes rapides
 - Les composants clients qui utilisent `window`/Leaflet déclarent `"use client"` en haut du fichier (`MapView`, `DiapoImages`, etc.).
 - Les APIs sont protégées via `getServerSession(authOptions)` et vérifient la propriété `session.user.role` pour appliquer les règles (ADMIN/AGENT/USER).
 
-Si vous voulez, je peux générer automatiquement un `tree` plus complet (fichiers et tailles) ou créer un `README` détaillé pour chaque dossier (par ex. `components/README.md`).
-
 ##  Comptes de Test
 
 Utilisez ces comptes pour tester les différents rôles :
