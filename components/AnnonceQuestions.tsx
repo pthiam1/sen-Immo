@@ -90,7 +90,7 @@ export default function AnnonceQuestions({
       </div>
 
       <div className="mt-4">
-        <QuestionForm annonceId={annonceId} />
+        <QuestionForm annonceId={annonceId} agentId={agentId} userId={userId} role={role} />
       </div>
     </div>
   )

@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-export default function QuestionForm({ annonceId }: { annonceId: number }) {
+export default function QuestionForm({ annonceId, agentId, userId, role }: { annonceId: number; agentId?: string | number; userId?: string; role?: string }) {
   const [contenu, setContenu] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // empêcher l'agent propriétaire de poser une question sur sa propre annonce (UI)
+  const isAgentOwner = role === 'AGENT' && agentId && userId && String(agentId) === String(userId)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -35,6 +38,13 @@ export default function QuestionForm({ annonceId }: { annonceId: number }) {
     } finally {
       setLoading(false);
     }
+  }
+  if (isAgentOwner) {
+    return (
+      <div className="mt-4 p-4 bg-yellow-50 border-l-4 border-yellow-300 rounded">
+        <div className="text-sm text-yellow-800">Vous êtes l'agent propriétaire de cette annonce — vous ne pouvez pas poser de question sur votre propre annonce.</div>
+      </div>
+    )
   }
 
   return (

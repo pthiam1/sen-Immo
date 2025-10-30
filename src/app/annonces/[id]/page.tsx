@@ -55,15 +55,16 @@ export default async function AnnonceDetail({ params }: Props) {
   let displayedQuestions: any[] = []
   if (canViewQuestions) {
     if (role === 'ADMIN') {
-      // admin voit toutes les questions
-      displayedQuestions = annonce.questions || []
+      // admin ne voit que SES propres questions (discussion entre l'admin et l'agent de l'annonce)
+      displayedQuestions = (annonce.questions || []).filter((q: any) => q.userId === userId)
     } else if (role === 'AGENT') {
-      // un agent ne peut voir que les discussions de SES annonces
+      // un agent peut voir :
+      // - toutes les questions si c'est l'agent propriétaire de l'annonce
+      // - sinon seulement LES QUESTIONS QU'IL A POSÉES (permet l'échange agent→agent)
       if (String(annonce.agentId) === String(userId)) {
         displayedQuestions = annonce.questions || []
       } else {
-        // agent non propriétaire ne voit rien
-        displayedQuestions = []
+        displayedQuestions = (annonce.questions || []).filter((q: any) => q.userId === userId)
       }
     } else {
       // user normal -> ne voit que ses propres questions
