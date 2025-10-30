@@ -127,25 +127,6 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="role" className="block text-sm font-medium text-gray-700">
-                Type de compte
-              </label>
-              <select
-                id="role"
-                name="role"
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={formData.role}
-                onChange={handleChange}
-              >
-                <option value="USER">Utilisateur (Client)</option>
-                <option value="AGENT">Agent immobilier</option>
-              </select>
-              <p className="mt-1 text-xs text-gray-500">
-                Les comptes administrateur sont créés uniquement par l&apos;équipe technique
-              </p>
-            </div>
-
-            <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                 Mot de passe *
               </label>

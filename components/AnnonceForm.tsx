@@ -78,8 +78,25 @@ export default function AnnonceForm({ initial = {}, action, annonceId }: Props) 
 
   // 🗑️ Supprimer une photo
   const removePhoto = (index: number) => {
-    setUploadedPhotos((prev) => prev.filter((_, i) => i !== index));
-    toast.info("🗑️ Image supprimée", { duration: 2500 });
+    const url = uploadedPhotos[index]
+    // if editing an existing annonce, call API to remove photo record from DB
+    if (action === 'edit' && annonceId) {
+      fetch('/api/agent/photos', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ annonceId, url }),
+      }).then(res => {
+        if (res.ok) {
+          setUploadedPhotos((prev) => prev.filter((_, i) => i !== index));
+          toast.info('🗑️ Image supprimée', { duration: 2500 })
+        } else {
+          res.json().then(data => toast.error(data?.error || 'Erreur suppression'))
+        }
+      }).catch(() => toast.error('Erreur réseau lors de la suppression'))
+    } else {
+      setUploadedPhotos((prev) => prev.filter((_, i) => i !== index));
+      toast.info("🗑️ Image supprimée", { duration: 2500 });
+    }
   };
 
   // Soumission du formulaire

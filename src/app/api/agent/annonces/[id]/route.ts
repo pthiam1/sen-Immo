@@ -4,8 +4,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/auth";
 import { prisma } from "@/app/lib/prisma";
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, context: any) {
   try {
+    const params = await Promise.resolve(context.params)
     const session = await getServerSession(authOptions);
     const user = session?.user;
     const annonceId = Number(params.id);
@@ -28,8 +29,9 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, context: any) {
   try {
+    const params = await Promise.resolve(context.params)
     const session = await getServerSession(authOptions);
     const user = session?.user;
     const annonceId = Number(params.id);
@@ -69,11 +71,9 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 }
 
 
-export async function DELETE(
-  req: Request,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(req: Request, context: any) {
   try {
+    const params = await Promise.resolve(context.params)
     const session = await getServerSession(authOptions);
     const user = session?.user;
     const annonceId = Number(params.id);
@@ -123,8 +123,9 @@ export async function DELETE(
   }
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, context: any) {
   try {
+    const params = await Promise.resolve(context.params)
     const session = await getServerSession(authOptions);
     const user = session?.user;
     const annonceId = Number(params.id);
