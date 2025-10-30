@@ -89,7 +89,7 @@ Pour la configuration détaillée et les commandes d'installation, voir `docs/SE
 
 
 ## Auteurs
-- THIAM Papa & KEBE Lamine
-  
+- THIAM Abdoulaye Papa & KEBE Mouhamed Lamine  - `M2 IWOCS - DE Web - Université de Havre`
+   
 ## Licence
 MIT License. Voir le fichier [LICENSE](LICENSE) pour plus de détails.
