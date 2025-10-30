@@ -21,7 +21,7 @@ type Annonce = {
   agent?: Agent | null
 }
 
-export default function AgentAnnoncesList({ annonces }: { annonces: Annonce[] }) {
+export default function WŒAgentAnnoncesList({ annonces }: { annonces: Annonce[] }) {
   const { data: session } = useSession()
   const userId = session?.user?.id
   const userRole = session?.user?.role
@@ -35,8 +35,14 @@ export default function AgentAnnoncesList({ annonces }: { annonces: Annonce[] })
   const villes = useMemo(() => {
     const set = new Set<string>()
     annonces.forEach(a => {
-      const match = a.titre.match(/\b(Dakar|Saly|Rufisque|Thiès|Yoff|Plateau)\b/i)
-      if (match) set.add(match[0])
+      // const match = a.titre.match(/\b(Dakar|Saly|Rufisque|Thiès|Yoff|Plateau|Kaolack|Ziguinchor|Saint-Louis|Louga)\b/i)
+      const matches = a.titre.match(/\b(Dakar|Saly|Rufisque|Thiès|Yoff|Plateau|Kaolack|Ziguinchor|Saint-Louis|Louga)\b/gi)
+      if (matches) {
+        matches.forEach(m => {
+          const city = m.charAt(0).toUpperCase() + m.slice(1).toLowerCase()
+          set.add(city)
+        })
+      }
     })
     return Array.from(set)
   }, [annonces])

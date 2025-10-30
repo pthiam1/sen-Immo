@@ -6,6 +6,8 @@ import Image from "next/image"
 import { DiapoImages } from "../../../../components/DiapoImages"
 import Link from "next/link"
 import AnnonceQuestions from "../../../../components/AnnonceQuestions"
+import { getCoordsForAnnonce } from '../../../lib/geo'
+import MapView from '../../../../components/MapView'
 
 type Props = { params: { id: string } }
 
@@ -176,6 +178,16 @@ export default async function AnnonceDetail({ params }: Props) {
                 />
               )}
             </div>
+            {/* Carte */}
+            {(() => {
+              const coords = getCoordsForAnnonce(annonce)
+              return coords ? (
+                <div className="mt-8">
+                  <h3 className="text-lg font-semibold mb-3">Localisation</h3>
+                  <MapView center={coords} title={annonce.titre} />
+                </div>
+              ) : null
+            })()}
           </div>
         </div>
       </div>
