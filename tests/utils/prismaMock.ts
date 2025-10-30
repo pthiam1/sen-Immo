@@ -4,7 +4,7 @@ import { vi } from 'vitest'
 export const prismaMock = {
   annonce: {
     findMany: vi.fn(),
-    findUnique: vi.fn(), // ← 💡 il manquait celui-ci
+    findUnique: vi.fn(), // ← il manquait celui-ci
     create: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
