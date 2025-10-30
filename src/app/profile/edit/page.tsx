@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Navbar } from "../../../../components/Navbar";
 import Link from "next/link";
 
+
 export default function EditProfilePage() {
   const [name, setName] = useState("");
   const [image, setImage] = useState("");
@@ -16,6 +17,8 @@ export default function EditProfilePage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { data: session, update } = useSession();
+  console.log("SESSION USER ID ===>", session?.user?.id);
+
 
   useEffect(() => {
     fetch("/api/profile").then(async (res) => {

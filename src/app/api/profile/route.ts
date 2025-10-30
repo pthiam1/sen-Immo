@@ -5,6 +5,7 @@ import { prisma } from "@/app/lib/prisma";
 import bcrypt from "bcryptjs";
 
 export async function GET() {
+  
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user) {
@@ -28,6 +29,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user) {
