@@ -303,6 +303,12 @@ export default function AnnoncesManagement() {
                             <option value="BROUILLON">Brouillon</option>
                             <option value="PUBLIE">Publié</option>
                           </select>
+                          <Link
+                            href={`/annonces/${a.id}`}
+                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                          >
+                            Voir
+                          </Link>
 
                           <button
                             onClick={() =>
