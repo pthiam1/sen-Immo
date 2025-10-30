@@ -3,12 +3,25 @@ import 'whatwg-fetch'
 import React from 'react'
 import { vi } from 'vitest'
 
-// Mock next/image to a simple img for tests
+// 🧩 Mock du composant Next.js Image
 vi.mock('next/image', () => ({
   __esModule: true,
   default: (props: any) => {
     const { src, alt, ...rest } = props
-    // return a simple img element
-    return React.createElement('img', { src: typeof src === 'string' ? src : src?.src, alt, ...rest })
+    // Rend un simple <img> pour les tests
+    return React.createElement('img', {
+      src: typeof src === 'string' ? src : src?.src,
+      alt: alt || 'image',
+      ...rest,
+    })
   },
+}))
+
+// 🧭 Mock du routeur Next.js (useRouter)
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    refresh: vi.fn(),
+  }),
 }))

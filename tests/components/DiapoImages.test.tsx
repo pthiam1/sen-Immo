@@ -1,7 +1,7 @@
 /// <reference types="vitest" />
 import React from 'react'
 import { render, screen } from '@testing-library/react'
-import { DiapoImages } from '../components/DiapoImages'
+import { DiapoImages } from '../../components/DiapoImages'
 
 describe('DiapoImages', () => {
   it('renders first image with correct alt text', () => {
